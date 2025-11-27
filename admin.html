@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Administração</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .form-group { margin-bottom: 15px; }
+        input { padding: 8px; width: 200px; margin-right: 10px; border: 1px solid #ddd; border-radius: 4px; }
+        button { padding: 8px 15px; cursor: pointer; border: none; border-radius: 4px; color: white; }
+        .btn-add { background-color: #28a745; }
+        .btn-del { background-color: #dc3545; }
+        ul { list-style: none; padding: 0; }
+        li { background: #fff; border: 1px solid #ddd; margin: 5px 0; padding: 10px; display: flex; justify-content: space-between; align-items: center; }
+    </style>
+</head>
+<body>
+    <h2>Gerenciamento de Usuários</h2>
+    
+    <div class="form-group">
+        <input type="text" id="nome" placeholder="Nome Completo">
+        <input type="email" id="email" placeholder="E-mail">
+        <button class="btn-add" onclick="handleCadastro()">Cadastrar</button>
+    </div>
+
+    <hr>
+    <h3>Registros:</h3>
+    <ul id="user-list"></ul>
+
+    <script>
+        const ENDPOINT = 'http://localhost:3000/usuarios';
+
+        // Fetch & Render
+        async function loadData() {
+            try {
+                const response = await fetch(ENDPOINT);
+                const data = await response.json();
+                const list = document.getElementById('user-list');
+                list.innerHTML = '';
+
+                data.forEach(user => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `
+                        <span>${user.nome} &lt;${user.email}&gt;</span>
+                        <button class="btn-del" onclick="handleDelete(${user.id})">Remover</button>
+                    `;
+                    list.appendChild(li);
+                });
+            } catch (err) {
+                console.error('Erro de carregamento:', err);
+            }
+        }
+
+        // Create
+        async function handleCadastro() {
+            const nome = document.getElementById('nome').value;
+            const email = document.getElementById('email').value;
+
+            if (!nome || !email) return alert('Dados incompletos.');
+
+            await fetch(ENDPOINT, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nome, email })
+            });
+
+            document.getElementById('nome').value = '';
+            document.getElementById('email').value = '';
+            loadData();
+        }
+
+        // Delete
+        async function handleDelete(id) {
+            if (confirm('Confirmar exclusão?')) {
+                await fetch(`${ENDPOINT}/${id}`, { method: 'DELETE' });
+                loadData();
+            }
+        }
+
+        // Init
+        loadData();
+    </script>
+</body>
+</html>
